@@ -222,7 +222,7 @@
             isFacilitatorAuth: false,
             facilitatorPassword: DEFAULT_FACILITATOR_PASS,
             activeMonthMode: 'manual',
-            manualActiveMonth: 12,
+            manualActiveMonth: 1,
             sessionOverrides: {},
             route: 'home',
             activeSessionId: 1,
@@ -335,8 +335,9 @@ create policy "Kirim publik" on public.community_updates
         function getSessionAccess(id) {
             const monthIdx = Math.ceil(Number(id) / 2);
             if (state.role === 'facilitator' && state.isFacilitatorAuth) return { accessible: true, label: 'Fasilitator' };
-            if (monthIdx <= state.manualActiveMonth) return { accessible: true, label: monthIdx === state.manualActiveMonth ? 'Aktif' : 'Arsip' };
-            return { accessible: false, label: 'Mendatang' };
+            if (monthIdx < state.manualActiveMonth) return { accessible: true, label: 'Arsip' };
+            if (monthIdx === state.manualActiveMonth) return { accessible: true, label: 'Minggu Berjalan' };
+            return { accessible: false, label: 'Terkunci' };
         }
 
         function escapeHtml(str) {
@@ -626,10 +627,14 @@ self.addEventListener('fetch', (event) => {
                                 <h3 class="text-base font-extrabold mt-2">${meta.subtitle}</h3>
                             </div>
                             <div class="p-3 divide-y divide-slate-100 dark:divide-slate-800">
-                                ${list.map(s => `<button onclick="openSession(${s.id})" class="w-full py-2.5 px-2 rounded-xl text-left flex items-center gap-2.5 hover:bg-amber-50 dark:hover:bg-amber-500/10">
-                                    <span class="w-6 h-6 rounded-lg text-[11px] font-extrabold flex items-center justify-center shrink-0 ${state.completedSessions.has(s.id) ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-amber-300'}">${state.completedSessions.has(s.id) ? '✓' : String(s.id).padStart(2,'0')}</span>
-                                    <span class="min-w-0 flex-1"><span class="block text-xs font-bold truncate">${escapeHtml(s.title)}</span><span class="block text-[10px] text-slate-500">${escapeHtml(s.date)}</span></span>
-                                </button>`).join('')}
+                                ${list.map(s => {
+                                    const acc = getSessionAccess(s.id);
+                                    const isDone = state.completedSessions.has(s.id);
+                                    return `<button onclick="openSession(${s.id})" class="w-full py-2.5 px-2 rounded-xl text-left flex items-center gap-2.5 ${acc.accessible ? 'hover:bg-amber-50 dark:hover:bg-amber-500/10' : 'opacity-55 cursor-not-allowed'}">
+                                        <span class="w-6 h-6 rounded-lg text-[11px] font-extrabold flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-500 text-white' : (acc.accessible ? 'bg-slate-900 text-amber-300' : 'bg-slate-300 dark:bg-slate-800 text-slate-600 dark:text-slate-400')}">${isDone ? '✓' : (acc.accessible ? String(s.id).padStart(2,'0') : '🔒')}</span>
+                                        <span class="min-w-0 flex-1"><span class="block text-xs font-bold truncate">${escapeHtml(s.title)}</span><span class="block text-[10px] text-slate-500">${escapeHtml(s.date)} • ${acc.label}</span></span>
+                                    </button>`;
+                                }).join('')}
                             </div>
                         </div>`;
                     }).join('')}
@@ -647,15 +652,19 @@ self.addEventListener('fetch', (event) => {
                     <div class="flex flex-wrap gap-1.5">${['ALL','ROOTED','BUILT','SENT'].map(f => `<button onclick="state.filterPhase='${f}'; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.filterPhase===f ? 'bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">${f==='ALL'?'Semua (24)':f}</button>`).join('')}</div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    ${filtered.map(s => `<div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="flex justify-between items-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${PHASE_META[s.phase].badgeBg}">Sesi ${String(s.id).padStart(2,'0')} • ${s.phase}</span><span class="text-xs font-bold ${state.completedSessions.has(s.id)?'text-emerald-600':'text-slate-400'}">${state.completedSessions.has(s.id)?'✓ Selesai':'Belum'}</span></div>
-                            <h2 class="text-lg font-extrabold mt-2">${escapeHtml(s.title)}</h2>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">${escapeHtml(s.subtitle)}</p>
-                            <p class="text-[11px] font-semibold text-slate-500 mt-2">📅 ${escapeHtml(s.date)} • 📖 ${escapeHtml(s.scripture)}</p>
-                        </div>
-                        <button onclick="openSession(${s.id})" class="self-start px-4 py-2 rounded-xl bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 text-xs font-extrabold">Buka Materi →</button>
-                    </div>`).join('')}
+                    ${filtered.map(s => {
+                        const acc = getSessionAccess(s.id);
+                        const isDone = state.completedSessions.has(s.id);
+                        return `<div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3 ${acc.accessible ? '' : 'opacity-70'}">
+                            <div>
+                                <div class="flex justify-between items-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${PHASE_META[s.phase].badgeBg}">Sesi ${String(s.id).padStart(2,'0')} • ${s.phase}</span><span class="text-xs font-bold ${isDone?'text-emerald-600':(acc.accessible?'text-amber-600 dark:text-amber-400':'text-slate-400')}">${isDone?'✓ Selesai':(acc.accessible?acc.label:'🔒 Terkunci')}</span></div>
+                                <h2 class="text-lg font-extrabold mt-2">${escapeHtml(s.title)}</h2>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">${escapeHtml(s.subtitle)}</p>
+                                <p class="text-[11px] font-semibold text-slate-500 mt-2">📅 ${escapeHtml(s.date)} • 📖 ${escapeHtml(s.scripture)}</p>
+                            </div>
+                            <button onclick="openSession(${s.id})" class="self-start px-4 py-2 rounded-xl text-xs font-extrabold ${acc.accessible ? 'bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed'}">${acc.accessible ? 'Buka Materi →' : '🔒 Belum Dibuka'}</button>
+                        </div>`;
+                    }).join('')}
                 </div>
             </div>`;
         }
