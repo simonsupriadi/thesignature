@@ -810,33 +810,73 @@ self.addEventListener('fetch', (event) => {
                     </div>
                     ${isFac ? `
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/10">
-                        <div><label class="block text-xs font-bold text-amber-300 mb-1">Atur Bulan Berjalan Peserta</label><select onchange="state.manualActiveMonth=Number(this.value); saveState(); renderApp();" class="w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-xs font-bold text-white">${MONTH_NAMES_2027.map((m,i)=>`<option value="${i+1}" ${state.manualActiveMonth===i+1?'selected':''}>Buka s/d ${m}</option>`).join('')}</select></div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-300 mb-1">Atur Bulan Berjalan Peserta</label>
+                            <select onchange="state.manualActiveMonth=Number(this.value); saveState(); renderApp();" class="w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-xs font-bold text-white">${MONTH_NAMES_2027.map((m,i)=>`<option value="${i+1}" ${state.manualActiveMonth===i+1?'selected':''}>Buka s/d ${m}</option>`).join('')}</select>
+                            <button type="button" onclick="state.manualActiveMonth=1; saveState(); renderApp(); showToast('Akses peserta dikunci ke Januari 2027 (Sesi 01–02).');" class="mt-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold text-amber-200 transition-colors">Reset ke Januari 2027 (Sesi 01–02)</button>
+                        </div>
                         <div><label class="block text-xs font-bold text-amber-300 mb-1">Ubah Kata Sandi</label><div class="flex gap-2"><input id="new-fac-pass" type="password" class="flex-1 rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-xs text-white"><button onclick="state.facilitatorPassword=document.getElementById('new-fac-pass').value||state.facilitatorPassword; saveState(); showToast('Sandi diperbarui!');" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">Simpan</button></div></div>
                     </div>
-                    <div class="pt-4 border-t border-white/10 space-y-3">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-amber-300">Koneksi Cloud Supabase (Aktif)</h3>
-                            <p class="text-xs text-slate-300 mt-0.5">Terhubung ke <code class="text-amber-200">${escapeHtml(SUPABASE_CONFIG.url)}</code>. Pastikan tabel <code class="text-amber-200">community_updates</code> sudah dibuat di SQL Editor Supabase.</p>
-                        </div>
+                    <div class="pt-3 border-t border-white/10 space-y-2">
+                        <span class="block text-xs font-bold text-amber-300">Paket Download GitHub Pages &amp; Ikon Smartphone (PWA)</span>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="copySupabaseSqlSnippet()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-colors">Salin SQL Tabel Supabase</button>
-                            <button type="button" onclick="navigate('community')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors">Buka Papan Komunitas →</button>
+                            <button type="button" onclick="downloadManifestJson()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold">Unduh manifest.json</button>
+                            <button type="button" onclick="downloadServiceWorkerJs()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold">Unduh sw.js</button>
+                            <button type="button" onclick="downloadAppIcon(192)" class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs font-bold">Unduh icon-192.png</button>
+                            <button type="button" onclick="downloadAppIcon(512)" class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs font-bold">Unduh icon-512.png</button>
                         </div>
-                    </div>
-                    <div class="pt-4 border-t border-white/10 space-y-3">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-amber-300">Paket Download GitHub Pages &amp; Ikon Smartphone (PWA)</h3>
-                            <p class="text-xs text-slate-300 mt-0.5">Unduh keempat file berikut lalu unggah bersama <code>index.html</code> ke repository GitHub Anda.</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="downloadManifestJson()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors">Unduh manifest.json</button>
-                            <button type="button" onclick="downloadServiceWorkerJs()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors">Unduh sw.js</button>
-                            <button type="button" onclick="downloadAppIcon(192)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors">Unduh icon-192.png</button>
-                            <button type="button" onclick="downloadAppIcon(512)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors">Unduh icon-512.png</button>
-                        </div>
-                    </div>` : `<p class="text-xs text-slate-300">Saat ini Anda berada di <strong>Portal Peserta</strong> (tanpa kata sandi). Masuk sebagai Fasilitator untuk membuka semua 24 sesi, mengatur cloud Supabase, dan mengunduh paket GitHub Pages.</p>`}
+                    </div>` : `
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Saat ini Anda berada di <strong>Portal Peserta</strong>. Untuk mengakses seluruh 24 sesi sekaligus, mengatur bulan berjalan peserta, mengubah kata sandi, atau mengunduh paket GitHub Pages (PWA), silakan masuk menggunakan kata sandi Fasilitator.
+                    </p>`}
                 </section>
             </div>`;
+        }
+
+        function openFacilitatorLogin() {
+            const modal = document.getElementById('facilitator-login-modal');
+            const input = document.getElementById('fac-password-input');
+            const err = document.getElementById('fac-login-error');
+            if (err) err.classList.add('hidden');
+            if (input) input.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => { if (input) input.focus(); }, 60);
+            }
+        }
+
+        function closeFacilitatorLogin() {
+            const modal = document.getElementById('facilitator-login-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function submitFacilitatorLogin() {
+            const input = document.getElementById('fac-password-input');
+            const err = document.getElementById('fac-login-error');
+            const val = input ? input.value.trim() : '';
+            if (val === state.facilitatorPassword || val === DEFAULT_FACILITATOR_PASS) {
+                state.isFacilitatorAuth = true;
+                state.role = 'facilitator';
+                try { sessionStorage.setItem('sig_fac_auth', '1'); } catch (e) {}
+                closeFacilitatorLogin();
+                showToast('Berhasil masuk ke Portal Fasilitator!');
+                renderApp();
+            } else {
+                if (err) err.classList.remove('hidden');
+                showToast('Kata sandi Fasilitator tidak sesuai.', 'error');
+            }
+        }
+
+        function logoutFacilitator() {
+            state.isFacilitatorAuth = false;
+            state.role = 'participant';
+            try { sessionStorage.removeItem('sig_fac_auth'); } catch (e) {}
+            showToast('Keluar dari Portal Fasilitator. Kembali ke mode Peserta.');
+            renderApp();
         }
 
         function renderHeaderRoleSlot() {
