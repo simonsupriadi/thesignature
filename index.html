@@ -674,6 +674,7 @@ self.addEventListener('fetch', (event) => {
         function renderSessionDetail() {
             const s = getEffectiveSession(state.activeSessionId);
             const isDone = state.completedSessions.has(s.id);
+            const isFac = state.role === 'facilitator' && state.isFacilitatorAuth;
             const pad = String(s.id).padStart(2, '0');
             return `<div class="space-y-6 fade-in">
                 <button onclick="navigate('curriculum')" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600">← Kembali ke Daftar 24 Sesi</button>
@@ -706,6 +707,38 @@ self.addEventListener('fetch', (event) => {
                         <button type="button" onclick="shareSessionNoteToCommunity(${s.id})" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors">Bagikan ke Papan Komunitas →</button>
                     </div>
                 </div>
+                ${isFac ? `
+                <section class="rounded-3xl bg-slate-950 text-white border border-amber-500/50 p-5 sm:p-6 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Khusus Portal Fasilitator</span>
+                            <h2 class="text-lg font-extrabold mt-0.5">Panduan &amp; Naskah Fasilitator — Sesi ${pad}</h2>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold">Tersembunyi dari Peserta</span>
+                    </div>
+                    <div class="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        <p><strong class="text-amber-300">Tujuan Sesi:</strong> ${escapeHtml(s.subtitle)}</p>
+                        <p><strong class="text-amber-300">Fokus Firman (${escapeHtml(s.scripture)}):</strong> Arahkan peserta menghayati kalimat jangkar: <em>“${escapeHtml(s.anchorSentence)}”</em></p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs">
+                            <span class="font-extrabold text-amber-300 block">1. Unwind &amp; Table Fellowship (19.00–19.30)</span>
+                            <p class="text-slate-300">Sambut hangat setiap pasangan. Ciptakan suasana aman tanpa menghakimi sambil makan malam ringan atau ngopi santai.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs">
+                            <span class="font-extrabold text-amber-300 block">2. Check-in &amp; High-Low (19.30–19.45)</span>
+                            <p class="text-slate-300">Doa pembuka singkat. Ajak 2–3 pasangan membagikan satu syukur (*high*) dan satu tantangan (*low*) minggu ini.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs">
+                            <span class="font-extrabold text-amber-300 block">3. Core Session (19.45–20.45)</span>
+                            <p class="text-slate-300">Buka dengan refleksi ayat ${escapeHtml(s.scripture)} (±15 mnt), beri waktu dialog suami-istri (±25 mnt) menggunakan pertanyaan di atas, lalu ajak merumuskan komitmen mikro (±20 mnt).</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs">
+                            <span class="font-extrabold text-amber-300 block">4. Prayer &amp; Commissioning (20.45–21.15)</span>
+                            <p class="text-slate-300">Pasangkan setiap keluarga dengan Prayer Buddy. Tutup dengan doa peneguhan untuk komitmen mikro: <em>${escapeHtml(s.microCommitment)}</em></p>
+                        </div>
+                    </div>
+                </section>` : ''}
             </div>`;
         }
 
