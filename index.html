@@ -1648,9 +1648,92 @@
                     ${isFac ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
                         <div><label class="block text-xs font-bold text-amber-300 mb-1">Atur Bulan Berjalan Peserta</label><select onchange="setParticipantActiveMonth(this.value)" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3 py-2 text-xs text-white"><option value="auto" ${state.activeMonthMode === 'auto' ? 'selected' : ''}>Otomatis Kalender</option>${MONTH_NAMES_2027.map((m, i) => `<option value="${i + 1}" ${state.activeMonthMode === 'manual' && state.manualActiveMonth === i + 1 ? 'selected' : ''}>Buka s/d ${m}</option>`).join('')}</select></div>
                         <div><label class="block text-xs font-bold text-amber-300 mb-1">Ubah Kata Sandi</label><div class="flex gap-2"><input id="new-fac-pass" type="password" placeholder="Sandi baru..." class="flex-1 rounded-xl bg-slate-900 border border-white/20 px-3 py-2 text-xs text-white"><button onclick="updateFacilitatorPassword(document.getElementById('new-fac-pass').value)" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">Simpan</button></div></div>
+                    </div>
+                    <div class="pt-4 border-t border-white/10 space-y-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-amber-300">Paket Download GitHub Pages &amp; Ikon Smartphone (PWA)</h3>
+                            <p class="text-xs text-slate-300 mt-0.5">Unduh ketiga file di bawah ini lalu unggah bersama <code class="text-amber-200">index.html</code> ke halaman utama repository GitHub Anda.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="downloadManifestJson()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors">Download manifest.json</button>
+                            <button type="button" onclick="downloadPwaIcon(192)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors">Download icon-192.png</button>
+                            <button type="button" onclick="downloadPwaIcon(512)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors">Download icon-512.png</button>
+                        </div>
                     </div>` : `<p class="text-xs text-slate-300 leading-relaxed">Saat ini Anda berada di <strong>Portal Peserta</strong> (tanpa kata sandi). Untuk mengakses seluruh 24 sesi sekaligus, membuka naskah lengkap fasilitator, mengedit materi, mengatur cloud Supabase, atau mengunduh paket GitHub Pages (PWA), silakan masuk menggunakan kata sandi Fasilitator.</p>`}
                 </section>
             </div>`;
+        }
+
+        function downloadManifestJson() {
+            const manifest = {
+                id: './',
+                name: 'The Signature Community',
+                short_name: 'Signature',
+                description: 'Digital Workbook 24 Sesi Master (Efesus 2:10)',
+                start_url: './index.html',
+                scope: './',
+                display: 'standalone',
+                background_color: '#09090b',
+                theme_color: '#09090b',
+                orientation: 'portrait',
+                lang: 'id',
+                icons: [
+                    { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/manifest+json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'manifest.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('File manifest.json berhasil diunduh!');
+        }
+
+        function downloadPwaIcon(size = 192) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, size, size);
+
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#fff4c2');
+            grad.addColorStop(0.5, '#f5c85b');
+            grad.addColorStop(1, '#b48a1e');
+
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = Math.max(4, size * 0.03);
+            ctx.strokeRect(size * 0.08, size * 0.08, size * 0.84, size * 0.84);
+
+            ctx.fillStyle = grad;
+            ctx.fillRect(size * 0.56, size * 0.19, size * 0.055, size * 0.34);
+            ctx.fillRect(size * 0.46, size * 0.28, size * 0.255, size * 0.05);
+
+            ctx.font = `italic bold ${Math.round(size * 0.5)}px Georgia, serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('S', size * 0.36, size * 0.56);
+
+            ctx.beginPath();
+            ctx.moveTo(size * 0.18, size * 0.78);
+            ctx.quadraticCurveTo(size * 0.5, size * 0.88, size * 0.82, size * 0.72);
+            ctx.lineWidth = Math.max(3, size * 0.025);
+            ctx.stroke();
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `icon-${size}.png`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`File icon-${size}.png berhasil diunduh!`);
+            }, 'image/png');
         }
 
         function renderHeaderRoleSlot() {
