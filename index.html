@@ -1,28 +1,25 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Signature Community (Ef. 2:10) — Digital Workbook 24 Sesi</title>
+    <title>The Signature Community — Digital Workbook 24 Sesi Master</title>
+    <meta name="theme-color" content="#09090b">
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icon-192.png">
-    <meta name="theme-color" content="#09090b">
-    <!-- Tailwind CSS CDN -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        if (window.tailwind) {
-            tailwind.config = {
-                darkMode: 'class',
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                            serif: ['Playfair Display', 'Georgia', 'serif'],
-                            script: ['Great Vibes', 'Brush Script MT', 'cursive']
-                        }
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif']
                     }
                 }
-            };
+            }
         }
     </script>
     <!-- Google Fonts -->
@@ -411,37 +408,19 @@ create policy "Kirim publik" on public.community_updates
                     </linearGradient>
                 </defs>
                 <rect x="326" y="18" width="12" height="66" rx="2" fill="url(#sigGold_${idSuffix})"/>
-                <rect x="303" y="38" width="58" height="11" rx="2" fill="url(#sigGold_${idSuffix})"/>
-                <text x="195" y="72" font-family="Playfair Display, Georgia, serif" font-style="italic" font-weight="700" font-size="36" fill="url(#sigGold_${idSuffix})">The</text>
-                <text x="26" y="132" font-family="Great Vibes, Brush Script MT, Georgia, serif" font-size="112" fill="url(#sigGold_${idSuffix})">Signature</text>
-                <text x="220" y="156" font-family="Playfair Display, Georgia, serif" font-weight="600" font-size="25" letter-spacing="6.5" fill="url(#sigGold_${idSuffix})">COMMUNITY</text>
-                <text x="337" y="181" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="15.5" fill="#fde68a">(Ef. 2:10)</text>
-                <path d="M90 170 C190 202, 290 198, 416 184" fill="none" stroke="url(#sigGold_${idSuffix})" stroke-width="3.2" stroke-linecap="round"/>
+                <rect x="303" y="38" width="58" height="10" rx="2" fill="url(#sigGold_${idSuffix})"/>
+                <text x="195" y="64" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="38" fill="url(#sigGold_${idSuffix})">The</text>
+                <text x="58" y="130" font-family="Great Vibes, Georgia, serif" font-size="112" fill="url(#sigGold_${idSuffix})">Signature</text>
+                <text x="206" y="156" font-family="Playfair Display, Georgia, serif" font-size="22" letter-spacing="4" fill="url(#sigGold_${idSuffix})">COMMUNITY</text>
+                <text x="260" y="180" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="16" fill="#f5ca5c">(Ef. 2:10)</text>
+                <path d="M90 176 Q260 202 440 164" stroke="url(#sigGold_${idSuffix})" stroke-width="4" fill="none" stroke-linecap="round"/>
             </svg>`;
         }
 
-        function openFacilitatorLogin() { document.getElementById('facilitator-login-modal').classList.replace('hidden', 'flex'); }
-        function closeFacilitatorLogin() { document.getElementById('facilitator-login-modal').classList.replace('flex', 'hidden'); }
-        function submitFacilitatorLogin() {
-            const val = (document.getElementById('fac-password-input').value || '').trim();
-            if (val === state.facilitatorPassword) {
-                state.isFacilitatorAuth = true; state.role = 'facilitator';
-                try { sessionStorage.setItem('sig_fac_auth', '1'); } catch (e) {}
-                closeFacilitatorLogin(); renderApp(); showToast('Berhasil masuk Portal Fasilitator!');
-            } else {
-                document.getElementById('fac-login-error').classList.remove('hidden');
-            }
-        }
-        function logoutFacilitator() {
-            state.isFacilitatorAuth = false; state.role = 'participant';
-            try { sessionStorage.removeItem('sig_fac_auth'); } catch (e) {}
-            renderApp(); showToast('Kembali ke Portal Peserta.');
-        }
-
-        // Generator Download Paket GitHub Pages (manifest.json & PNG ikon 192/512)
+        // Generator Download Paket GitHub Pages (manifest.json, sw.js & PNG ikon 192/512)
         function downloadManifestJson() {
             const manifestObj = {
-                id: "./",
+                id: "/thesignature/",
                 name: "The Signature Community",
                 short_name: "Signature",
                 description: "Digital Workbook 24 Sesi Master (Efesus 2:10)",
@@ -464,6 +443,33 @@ create policy "Kirim publik" on public.community_updates
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast('manifest.json berhasil diunduh!');
+        }
+
+        function downloadServiceWorkerJs() {
+            const swCode = `// Service Worker sederhana agar aplikasi memenuhi syarat Install di Chrome Android
+const CACHE_NAME = 'signature-community-v1';
+
+self.addEventListener('install', (event) => {
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+    event.respondWith(
+        fetch(event.request).catch(() => caches.match(event.request))
+    );
+});
+`;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'sw.js';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('sw.js berhasil diunduh!');
         }
 
         function downloadAppIcon(size) {
@@ -545,6 +551,15 @@ create policy "Kirim publik" on public.community_updates
         function renderHome() {
             const done = state.completedSessions.size;
             const pct = Math.round((done / 24) * 100);
+            const notesCount = Object.values(state.notes || {}).filter(n => String(n || '').trim().length > 0).length;
+            const rootedDone = SESSIONS.filter(s => s.phase === 'ROOTED' && state.completedSessions.has(s.id)).length;
+            const builtDone = SESSIONS.filter(s => s.phase === 'BUILT' && state.completedSessions.has(s.id)).length;
+            const sentDone = SESSIONS.filter(s => s.phase === 'SENT' && state.completedSessions.has(s.id)).length;
+            const nextSession = SESSIONS.find(s => !state.completedSessions.has(s.id)) || SESSIONS[0];
+            const coupleLabel = (state.coupleProfile.husbandName || state.coupleProfile.wifeName)
+                ? `${state.coupleProfile.husbandName || 'Suami'} & ${state.coupleProfile.wifeName || 'Istri'}`
+                : 'Belum diisi (klik Profil)';
+            const monthLabel = MONTH_NAMES_2027[(state.manualActiveMonth || 1) - 1] || 'Januari 2027';
             return `<div class="space-y-8 fade-in">
                 <section class="relative overflow-hidden rounded-3xl bg-slate-950 text-white border border-amber-500/35 shadow-2xl p-6 sm:p-10">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -554,16 +569,53 @@ create policy "Kirim publik" on public.community_updates
                             <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">Berakar, Dibangun, dan Diutus sebagai <span class="text-amber-400">Mahakarya Allah</span></h1>
                             <p class="text-sm text-slate-300 leading-relaxed">Perjalanan 1 tahun (24 pertemuan) menghidupi panggilan Efesus 2:10 di rumah tangga, jemaat, dan masyarakat.</p>
                             <div class="flex flex-wrap gap-2.5 pt-2">
-                                <button onclick="openSession(1)" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold">Mulai Sesi 01 →</button>
+                                <button onclick="openSession(${nextSession.id})" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold">Lanjut Sesi ${String(nextSession.id).padStart(2,'0')} →</button>
                                 <button onclick="navigate('community')" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-bold">Papan Komunitas</button>
+                                <button onclick="navigate('schedule')" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/15 text-amber-200 text-xs sm:text-sm font-bold">Timer Rundown</button>
                             </div>
                         </div>
                     </div>
                 </section>
-                <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between"><span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Progres 1 Tahun</span><span class="text-sm font-extrabold text-amber-600">${done}/24 Sesi (${pct}%)</span></div>
-                    <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-amber-600 transition-all" style="width:${pct}%"></div></div>
-                </div>
+
+                <!-- Dashboard Ringkasan Eksekutif -->
+                <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Dashboard Ringkasan">
+                    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Progres Total</span>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">${pct}%</span>
+                            <span class="text-xs font-semibold text-slate-500">${done}/24 sesi</span>
+                        </div>
+                        <div class="mt-3 w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-amber-400 to-amber-600" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Capaian per Fase</span>
+                        <div class="mt-2 space-y-1 text-xs font-bold">
+                            <div class="flex justify-between"><span class="text-emerald-700 dark:text-emerald-400">ROOTED</span><span>${rootedDone}/8</span></div>
+                            <div class="flex justify-between"><span class="text-amber-700 dark:text-amber-400">BUILT</span><span>${builtDone}/8</span></div>
+                            <div class="flex justify-between"><span class="text-sky-700 dark:text-sky-400">SENT</span><span>${sentDone}/8</span></div>
+                        </div>
+                    </div>
+                    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Catatan Pasangan</span>
+                            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${notesCount}</div>
+                        </div>
+                        <span class="text-[11px] text-slate-500 mt-1">sesi sudah diisi refleksi</span>
+                    </div>
+                    <button onclick="navigate('profile')" class="text-left rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 p-4 sm:p-5 shadow-sm flex flex-col justify-between transition-colors">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Profil &amp; Akses</span>
+                            <div class="mt-2 text-sm font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(coupleLabel)}</div>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between gap-2 text-[11px] font-bold">
+                            <span class="text-emerald-600 dark:text-emerald-400">● Cloud Supabase</span>
+                            <span class="text-slate-500">s/d ${escapeHtml(monthLabel)}</span>
+                        </div>
+                    </button>
+                </section>
+
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     ${['ROOTED','BUILT','SENT'].map((ph, i) => {
                         const meta = PHASE_META[ph];
@@ -763,10 +815,11 @@ create policy "Kirim publik" on public.community_updates
                     <div class="pt-4 border-t border-white/10 space-y-3">
                         <div>
                             <h3 class="text-sm font-extrabold text-amber-300">Paket Download GitHub Pages &amp; Ikon Smartphone (PWA)</h3>
-                            <p class="text-xs text-slate-300 mt-0.5">Unduh ketiga file berikut lalu unggah bersama <code>index.html</code> ke repository GitHub Anda.</p>
+                            <p class="text-xs text-slate-300 mt-0.5">Unduh keempat file berikut lalu unggah bersama <code>index.html</code> ke repository GitHub Anda.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="downloadManifestJson()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors">Unduh manifest.json</button>
+                            <button type="button" onclick="downloadServiceWorkerJs()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors">Unduh sw.js</button>
                             <button type="button" onclick="downloadAppIcon(192)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors">Unduh icon-192.png</button>
                             <button type="button" onclick="downloadAppIcon(512)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors">Unduh icon-512.png</button>
                         </div>
@@ -817,6 +870,9 @@ create policy "Kirim publik" on public.community_updates
             loadState();
             initSupabase();
             renderApp();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         };
     </script>
 </body>
